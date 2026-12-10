@@ -96,7 +96,7 @@ const baseComponents: Partial<Components> = {
   // A paragraph holding only an image becomes the figure itself (a <figure> can't sit in a <p>).
   p: (props) => (isImageOnly(props.children) ? <>{props.children}</> : <p {...props} />),
   table: (props) => (
-    <div className="guide-table">
+    <div className="guide-table" role="region" aria-label="Scrollable comparison table" tabIndex={0}>
       <table {...props} />
     </div>
   ),
