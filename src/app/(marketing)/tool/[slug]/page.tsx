@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { YouTubeToolCalculator } from "@/components/tools/youtube-tool-calculator";
+import { PracticalTool } from "@/components/tools/practical-tool";
 import { JsonLd } from "@/components/json-ld";
 import { TOOL_ARTICLES } from "@/lib/tool-articles";
 import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from "@/lib/seo/json-ld";
@@ -51,7 +52,7 @@ export default async function ToolPage({ params }: PageProps<"/tool/[slug]">) {
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
         publisher: { "@type": "Organization", name: BRAND_NAME, url: absoluteUrl("/") },
-        featureList: tool.fields.map((field) => field.label),
+        featureList: tool.fields.length ? tool.fields.map((field) => field.label) : [tool.description, "Interactive editing", "Local calculation and download"],
       }} />
       <JsonLd data={faqJsonLd(faqs)} />
       <div className="mx-auto max-w-content px-4 pb-20 pt-8 md:px-6 md:pt-12">
@@ -68,7 +69,7 @@ export default async function ToolPage({ params }: PageProps<"/tool/[slug]">) {
           <p className="mt-5 max-w-reading text-[19px] leading-relaxed text-text-2">{tool.description}</p>
           <a href="#calculator" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-on-accent">Use calculator</a>
         </header>
-        <div className="mt-10"><YouTubeToolCalculator tool={tool} /></div>
+        <div className="mt-10">{tool.fields.length ? <YouTubeToolCalculator tool={tool} /> : <PracticalTool slug={tool.slug} />}</div>
         <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_230px]">
           <article className="max-w-[760px] min-w-0 text-[17px] leading-[1.75] text-text md:text-[18px] md:leading-[1.72]">
             <div className="mb-10 space-y-5">

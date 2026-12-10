@@ -6,7 +6,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { BRAND_NAME } from "@/lib/site";
 import { TOOL_DEFINITIONS } from "@/lib/youtube-tools";
 
-const DESCRIPTION = "Free, interactive YouTube calculators for agency fees, video production, advertising budgets, earnings, sponsorship pricing and hiring readiness.";
+const DESCRIPTION = "Free interactive YouTube tools for scripts, content calendars, agency comparisons, costs, revenue planning and hiring decisions.";
 
 export const metadata = buildMetadata({
   title: `Free YouTube Tools & Calculators | ${BRAND_NAME}`,
@@ -52,7 +52,7 @@ export default function ToolsPage() {
         ))}
         <aside className="mt-14 rounded-2xl bg-surface p-6 text-[15px] leading-relaxed text-text-2">
           <h2 className="mb-2 text-[19px] font-semibold text-text">How these tools are built</h2>
-          <p>Each calculator shows its exact assumptions and a breakdown you can inspect. These are educational planning tools, not platform-connected forecasts or guaranteed earnings. For research principles and corrections, see the <Link href="/editorial-policy" className="text-accent underline">editorial policy</Link>.</p>
+          <p>Each interactive tool explains its assumptions and shows an editable result you can inspect. These are educational planning tools, not platform-connected forecasts or guaranteed earnings. For research principles and corrections, see the <Link href="/editorial-policy" className="text-accent underline">editorial policy</Link>.</p>
         </aside>
       </div>
     </>

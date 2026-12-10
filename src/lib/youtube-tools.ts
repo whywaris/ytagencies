@@ -6,6 +6,9 @@ export const TOOL_SLUGS = [
   "youtube-earnings-calculator",
   "youtube-sponsorship-rate-calculator",
   "youtube-agency-readiness-assessment",
+  "youtube-script-duration-calculator",
+  "youtube-content-calendar-generator",
+  "youtube-agency-comparison-tool",
 ] as const;
 export type ToolSlug = (typeof TOOL_SLUGS)[number];
 export type Field = { id: string; label: string; unit?: string; hint: string; min: number; max: number; step?: number; defaultValue: number };
@@ -22,6 +25,33 @@ export type Result = { headline: string; value: number; unit: "usd" | "score"; r
 const money = (x: number) => Math.round(x * 100) / 100;
 const bound = (v: number, min: number, max: number) => Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : min;
 export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
+  {
+    slug: "youtube-script-duration-calculator",
+    title: "YouTube Script Word Count & Duration Calculator",
+    shortName: "Script Duration",
+    description: "Paste your script for accurate word counts and estimated narration length at your chosen speaking speed.",
+    category: "Planning",
+    relatedGuide: { href: "/guides/youtube-script-structure-for-business", label: "Read our practical YouTube scripting guide" },
+    fields: [],
+  },
+  {
+    slug: "youtube-content-calendar-generator",
+    title: "YouTube Content Calendar Generator",
+    shortName: "Content Calendar",
+    description: "Create a dated 30–90 day YouTube publishing plan from your niche and topics, then edit and export the schedule.",
+    category: "Planning",
+    relatedGuide: { href: "/guides/youtube-for-business", label: "Plan your YouTube business strategy" },
+    fields: [],
+  },
+  {
+    slug: "youtube-agency-comparison-tool",
+    title: "YouTube Agency Comparison Scorecard",
+    shortName: "Agency Comparison",
+    description: "Compare real agency proposals using consistent weighted criteria, deliverables, fees and a downloadable scorecard.",
+    category: "Planning",
+    relatedGuide: { href: "/guides/how-to-hire-a-youtube-agency", label: "Learn how to evaluate and hire a YouTube agency" },
+    fields: [],
+  },
   {
     slug: "youtube-agency-cost-calculator",
     title: "YouTube Agency Cost Calculator",
@@ -122,6 +152,10 @@ export function calculateTool(slug: ToolSlug, raw: Record<string, number>): Resu
   const v: Record<string, number> = {};
   for (const f of tool.fields) v[f.id] = bound(Number(raw[f.id] ?? f.defaultValue), f.min, f.max);
   switch (slug) {
+    case "youtube-script-duration-calculator":
+    case "youtube-content-calendar-generator":
+    case "youtube-agency-comparison-tool":
+      throw new Error("Use the dedicated interactive tool interface for this workflow");
     case "youtube-agency-cost-calculator": {
       const recurring = v.monthlyFee + v.videos * (v.edit + v.thumbnail);
       const total = recurring * v.months + v.setup;

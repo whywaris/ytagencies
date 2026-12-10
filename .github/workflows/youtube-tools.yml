@@ -10,6 +10,7 @@ on:
       - "src/app/(marketing)/tools/**"
       - "src/app/(marketing)/tool/**"
       - "tests/youtube-tools.test.mjs"
+      - "tests/practical-tools.test.mjs"
       - ".github/workflows/youtube-tools.yml"
   workflow_dispatch:
 
@@ -28,7 +29,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Calculator and guide tests
-        run: node --test tests/youtube-tools.test.mjs
+        run: node --test tests/youtube-tools.test.mjs tests/practical-tools.test.mjs
       - name: Generate Next route types
         run: pnpm exec next typegen
       - name: TypeScript
