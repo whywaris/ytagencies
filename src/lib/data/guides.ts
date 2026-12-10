@@ -146,13 +146,24 @@ export const getGuideBySlug = cache(async (slug: string) => {
   };
 });
 
-/** Up to `n` other guides: the same category first (then newest), topped up with the latest. */
+/** Related reading: match the actual topic first, then category, with newest as a stable fallback.
+ * Uses existing public guide data only; no schema changes or arbitrary automatic hyperlinks. */
 export async function relatedGuides(slug: string, categoryId: string | null, n = 3) {
-  const others = (await getLiveGuides()).filter((g) => g.slug !== slug);
-  return [
-    ...others.filter((g) => categoryId && g.categoryId === categoryId),
-    ...others.filter((g) => !categoryId || g.categoryId !== categoryId),
-  ].slice(0, n);
+  const guides = await getLiveGuides();
+  const current = guides.find((g) => g.slug === slug);
+  const stop = new Set(["youtube", "guide", "how", "what", "when", "for", "the", "and", "with", "your", "2026", "business", "should", "does", "from", "step", "free"]);
+  const tokens = (title: string) =>
+    new Set(title.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !stop.has(t)));
+  const target = tokens(current?.title ?? slug.replace(/-/g, " "));
+  return guides
+    .filter((g) => g.slug !== slug)
+    .map((g) => {
+      const match = [...tokens(g.title)].filter((t) => target.has(t)).length;
+      return { guide: g, score: match * 3 + (categoryId && g.categoryId === categoryId ? 2 : 0) };
+    })
+    .sort((a, b) => b.score - a.score) // getLiveGuides is newest-first: stable tie ordering.
+    .slice(0, n)
+    .map(({ guide }) => guide);
 }
 
 /** The current slug of a guide whose old slug is `slug` (only for live guides, via RLS). */
