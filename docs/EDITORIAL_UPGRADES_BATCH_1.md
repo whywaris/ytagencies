@@ -35,3 +35,22 @@ Each draft adds one H2 section, three explanatory paragraphs, a suggested SEO ti
 - Add stronger, evidence-aware editorial checks to the CMS without blocking reasonable existing material.
 
 *Status: five draft improvements saved and verified in Supabase; no changes published. This GitHub file is documentation only.*
+
+
+## Batch 2 and publication — 10 December 2026
+
+All remaining fifteen published guides received a topic-specific practical H2 section, three explanatory paragraphs, four key takeaways, suggested SEO titles and descriptions, and an excerpt. The original first five drafts were included in the same release. Examples are clearly identified as illustrative where applicable.
+
+Before applying the content, a private SQL snapshot of all twenty guide rows was created in `editorial_backups.guides_before_20261210_batch2`. This private schema was **not** exposed to the Data API. A pre-publication SQL check verified all twenty draft documents, expected node counts, SEO metadata lengths, and essential category/cover fields.
+
+All twenty drafts were subsequently applied to the published records in a single transaction. The update retained each original `slug`, `published_at`, author and category, and set `content_updated_at` to the actual release time. The draft columns were cleared. The verification SQL returned:
+- Published guides: **20**
+- Remaining unpublished drafts: **0**
+- Guides with new content-update timestamp: **20**
+- Guides with SEO title, SEO description, and excerpt: **20**
+
+One known contextual link to an obsolete agency article slug was updated to `/guides/youtube-agency` in the hiring guide, and one truncated Shorts RPM sentence was repaired in the revenue article.
+
+**Important follow-up:** SQL verification confirms database publication but does not independently confirm immediate public HTML updates in a production ISR cache. The site could not be reached by the external browser tool for visual testing. Also, this is an incremental editorial pass, **not** a complete primary-source review, independent pricing study or genuine screenshot-based testing of every claim. Existing pricing statements and first-hand evidence should be audited separately. Any future automated release should use the existing CMS revalidation pathway.
+
+Official YouTube Partner Program source checked: https://support.google.com/youtube/answer/12843009
