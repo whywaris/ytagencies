@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const GROUPS = [
   {
     heading: "Read",
-    links: [{ href: "/guides", label: "All guides" }],
+    links: [{ href: "/guides", label: "All guides" }, { href: "/tools", label: "All free tools" }],
   },
   {
     heading: "About",

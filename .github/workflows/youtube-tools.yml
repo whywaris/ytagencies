@@ -1,0 +1,35 @@
+name: YouTube tools checks
+
+on:
+  pull_request:
+    paths:
+      - "src/lib/youtube-tools.ts"
+      - "src/lib/tool-articles.ts"
+      - "src/lib/tool-articles/**"
+      - "src/components/tools/**"
+      - "src/app/(marketing)/tools/**"
+      - "src/app/(marketing)/tool/**"
+      - "tests/youtube-tools.test.mjs"
+      - ".github/workflows/youtube-tools.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "11.1.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Calculator and guide tests
+        run: node --test tests/youtube-tools.test.mjs
+      - name: Generate Next route types
+        run: pnpm exec next typegen
+      - name: TypeScript
+        run: pnpm exec tsc --noEmit

@@ -12,6 +12,7 @@ import {
   type SitemapFile,
 } from "@/lib/sitemap-core";
 import { BRAND_NAME, absoluteUrl } from "@/lib/site";
+import { TOOL_DEFINITIONS } from "@/lib/youtube-tools";
 
 // Data for /sitemap.xml, /sitemaps/<file>.xml and /llms.txt (docs/SEO.md). Indexable pages only.
 
@@ -28,6 +29,8 @@ export async function sitemapEntries(file: SitemapFile): Promise<Entry[]> {
       return [
         { path: "/", lastModified: latest },
         { path: "/guides", lastModified: latest },
+        { path: "/tools" },
+        ...TOOL_DEFINITIONS.map((tool) => ({ path: `/tool/${tool.slug}` })),
         { path: "/about" },
         { path: "/contact" },
         ...Object.entries(PAGE_UPDATED).map(([path, lastModified]) => ({ path, lastModified })),
