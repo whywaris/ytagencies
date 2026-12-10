@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "src/lib/youtube-tools.ts"
+      - "src/lib/practical-tools.ts"
       - "src/lib/tool-articles.ts"
       - "src/lib/tool-articles/**"
       - "src/components/tools/**"
@@ -11,6 +12,7 @@ on:
       - "src/app/(marketing)/tool/**"
       - "tests/youtube-tools.test.mjs"
       - "tests/practical-tools.test.mjs"
+      - "tests/tool-link-integrity.test.mjs"
       - ".github/workflows/youtube-tools.yml"
   workflow_dispatch:
 
@@ -29,7 +31,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Calculator and guide tests
-        run: node --test tests/youtube-tools.test.mjs tests/practical-tools.test.mjs
+        run: node --test tests/youtube-tools.test.mjs tests/practical-tools.test.mjs tests/tool-link-integrity.test.mjs
       - name: Generate Next route types
         run: pnpm exec next typegen
       - name: TypeScript

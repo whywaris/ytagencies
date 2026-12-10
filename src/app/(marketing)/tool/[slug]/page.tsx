@@ -82,9 +82,15 @@ export default async function ToolPage({ params }: PageProps<"/tool/[slug]">) {
               </section>
             ))}
             <aside className="mt-10 rounded-2xl border border-line bg-surface p-6">
-              <h2 className="mb-3 text-[20px] font-semibold">Related practical guide</h2>
+              <h2 className="mb-3 text-[20px] font-semibold">Related practical guides</h2>
               <p className="text-[15px] text-text-2">Continue with a deeper explanation of the topic, independent of the calculator.</p>
               <Link href={tool.relatedGuide.href} className="mt-3 inline-block font-semibold text-accent underline underline-offset-2">{tool.relatedGuide.label}</Link>
+              {tool.supportingGuide && (
+                <div className="mt-4">
+                  <Link href={tool.supportingGuide.href} className="font-semibold text-accent underline underline-offset-2">{tool.supportingGuide.label}</Link>
+                  <p className="mt-1 text-[14px] leading-relaxed text-text-2">{tool.supportingGuide.reason}</p>
+                </div>
+              )}
             </aside>
             <section id="faqs" aria-labelledby="faqs-heading" className="mt-14 scroll-mt-20">
               <h2 id="faqs-heading" className="mb-6 text-[28px] font-semibold">Frequently asked questions</h2>

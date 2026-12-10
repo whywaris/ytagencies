@@ -19,8 +19,9 @@ export function scriptStats(script: string, wordsPerMinute: number, targetMinute
 }
 export type CalendarItem = { date: string; day: string; title: string; format: string; stage: string };
 export function makeCalendar(opts: { start: string; weeks: number; weekly: number; niche: string; topics: string; format: string }): CalendarItem[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(opts.start)) return [];
   const date = new Date(opts.start + "T12:00:00Z");
-  if (!Number.isFinite(date.getTime())) return [];
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== opts.start) return [];
   const weeks = Math.min(13, Math.max(1, Math.trunc(opts.weeks)));
   const weekly = Math.min(7, Math.max(1, Math.trunc(opts.weekly)));
   const topics = opts.topics.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 100);
@@ -65,7 +66,10 @@ export function compareAgencies(agencies: Agency[]) {
   }).sort((a, b) => b.score - a.score);
 }
 export function csvEscape(value: unknown): string {
-  const s = String(value ?? "");
+  const original = String(value ?? "");
+  // Spreadsheet programs can execute formulas in user-controlled CSV cells.
+  // Preserve numeric values; neutralize formula-like text on export.
+  const s = typeof value === "string" && /^[\s]*[=+@\-]/.test(original) ? "'" + original : original;
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 export function exportCsv(rows: (string | number | null)[][]): string {

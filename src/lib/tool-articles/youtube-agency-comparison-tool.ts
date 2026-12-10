@@ -51,8 +51,8 @@ const article: ToolArticle = {
     {
       "heading": "A worked comparison example",
       "paragraphs": [
-        "Suppose Agency A quotes $2,000 monthly for four videos, while Agency B quotes $2,800 for the same count. The simple allocations are $500 and $700 per video. If A scores four out of five in every weighted category, its score is 80/100. If B scores five in relevant work and ownership but three in reporting and communication, its weighted score is 80/100 as well.",
-        "These are illustrative numbers; no real agencies were assessed. The example shows why you should not treat the result as a winner-takes-all ranking. Where scores tie, review exact deliverables, trial terms, operating fit and references. You can also request an adjusted quote so the packages cover the same tasks. The best decision may be to hire a specialist freelancer rather than either full-service agency."
+        "Suppose Agency A quotes $2,000 monthly for four videos, while Agency B quotes $2,800 for the same count. The simple allocations are $500 and $700 per video. If A scores four out of five in every weighted category, its score is 80/100. If B scores five in relevant work and ownership but three in reporting and communication, its weighted score is 82/100 (30 + 15 + 12 + 25).",
+        "These are illustrative numbers; no real agencies were assessed. The example shows why you should not treat the result as a winner-takes-all ranking. When scores are close, review exact deliverables, trial terms, operating fit and references. You can also request an adjusted quote so the packages cover the same tasks. The best decision may be to hire a specialist freelancer rather than either full-service agency."
       ]
     },
     {
