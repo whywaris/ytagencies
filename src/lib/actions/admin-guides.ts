@@ -268,6 +268,8 @@ export async function setGuideStatus(
       seoDescription: live.seo_description ?? "",
       pricesCheckedOn: live.prices_checked_on,
       hasText: !!docText(doc),
+      authorId: live.author_id,
+      keyTakeaways: live.key_takeaways?.length ?? 0,
       imagesWithoutAlt: imagesWithoutAlt(doc),
       placeholders: placeholdersIn(docText(doc)).length,
       templateBlanks: templateBlanksIn(docText(doc)).length,
