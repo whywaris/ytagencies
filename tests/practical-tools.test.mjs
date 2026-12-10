@@ -39,3 +39,15 @@ test("CSV escapes quotes, separators and newlines", () => {
   assert.equal(csvEscape('A,"great"\nscript'),'"A,""great""\nscript"');
   assert.equal(exportCsv([["Date","Title"],["2026-12-10",'Cost, "explained"']]),'Date,Title\r\n2026-12-10,"Cost, ""explained"""');
 });
+
+test("calendar rejects impossible dates rather than silently rolling into another month", () => {
+  const opts={start:"2026-02-30",weeks:4,weekly:2,niche:"Business",topics:"Ideas",format:"mixed"};
+  assert.deepEqual(makeCalendar(opts),[]);
+});
+test("CSV neutralizes spreadsheet formulas without changing ordinary numeric cells", () => {
+  assert.ok(csvEscape("=1+1").startsWith("'"));
+  assert.ok(csvEscape("+SUM(1,1)").startsWith("'"));
+  assert.ok(csvEscape("@SUM(1,1)").startsWith("'"));
+  assert.equal(csvEscape(-25),"-25");
+  assert.equal(csvEscape("normal title"),"normal title");
+});
