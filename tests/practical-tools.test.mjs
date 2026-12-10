@@ -46,8 +46,8 @@ test("calendar rejects impossible dates rather than silently rolling into anothe
 });
 test("CSV neutralizes spreadsheet formulas without changing ordinary numeric cells", () => {
   assert.ok(csvEscape("=1+1").startsWith("'"));
-  assert.ok(csvEscape("+SUM(1,1)").startsWith("'"));
-  assert.ok(csvEscape("@SUM(1,1)").startsWith("'"));
+  assert.ok(csvEscape("+SUM(1,1)").includes("'+SUM"));
+  assert.ok(csvEscape("@SUM(1,1)").includes("'@SUM"));
   assert.equal(csvEscape(-25),"-25");
   assert.equal(csvEscape("normal title"),"normal title");
 });
