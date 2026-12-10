@@ -241,7 +241,7 @@ export async function setGuideStatus(
   const { data: g } = await ctx.db
     .from("guides")
     .select(
-      "slug, title, excerpt, body_md, body_json, published_at, draft_json, draft_html, draft_meta, category_id, cover_path, cover_alt, seo_description, prices_checked_on",
+      "slug, title, excerpt, body_md, body_json, published_at, draft_json, draft_html, draft_meta, category_id, author_id, key_takeaways, cover_path, cover_alt, seo_description, prices_checked_on",
     )
     .eq("id", id)
     .maybeSingle();
