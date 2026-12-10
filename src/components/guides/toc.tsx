@@ -12,7 +12,15 @@ const LINE = 96;
  * Desktop "On this page": sticky, highlights the section being read. Server-rendered with the
  * first section active, so nothing shifts when it hydrates. h3s show under the active section.
  */
-export function TableOfContents({ groups, numbered }: { groups: TocGroup[]; numbered: boolean }) {
+export function TableOfContents({
+  groups,
+  numbered,
+  variant = "desktop",
+}: {
+  groups: TocGroup[];
+  numbered: boolean;
+  variant?: "mobile" | "desktop";
+}) {
   const [active, setActive] = useState(groups[0]?.id ?? "");
 
   useEffect(() => {
@@ -37,9 +45,8 @@ export function TableOfContents({ groups, numbered }: { groups: TocGroup[]; numb
   const activeGroup =
     groups.find((g) => g.id === active || g.children.some((c) => c.id === active))?.id ?? "";
 
-  return (
-    <>
-      <details className="group min-[1100px]:hidden">
+  if (variant === "mobile") return (
+      <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg font-semibold [&::-webkit-details-marker]:hidden">
           <span>On this page</span>
           <span aria-hidden className="text-text-2 transition-transform group-open:rotate-180">⌄</span>
@@ -66,7 +73,10 @@ export function TableOfContents({ groups, numbered }: { groups: TocGroup[]; numb
           </ol>
         </nav>
       </details>
-      <nav aria-labelledby="toc-title" className="hidden flex-col gap-3 min-[1100px]:flex">
+  );
+
+  return (
+      <nav aria-labelledby="toc-title" className="flex flex-col gap-3">
         <p id="toc-title" className="text-[14px] font-semibold">On this page</p>
         <ol className="flex flex-col border-l border-line text-[14px] leading-snug">
           {groups.map((g, i) => (
@@ -100,6 +110,5 @@ export function TableOfContents({ groups, numbered }: { groups: TocGroup[]; numb
           ))}
         </ol>
       </nav>
-    </>
   );
 }
