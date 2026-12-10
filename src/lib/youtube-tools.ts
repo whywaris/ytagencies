@@ -20,6 +20,7 @@ export type ToolDefinition = {
   category: "Costs" | "Revenue" | "Planning";
   fields: readonly Field[];
   relatedGuide: { href: string; label: string };
+  supportingGuide?: { href: string; label: string; reason: string };
 };
 export type Result = { headline: string; value: number; unit: "usd" | "score"; rows: { label: string; value: number; unit?: "usd" | "number" }[]; explanation: string; warning: string };
 const money = (x: number) => Math.round(x * 100) / 100;
@@ -32,6 +33,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Paste your script for accurate word counts and estimated narration length at your chosen speaking speed.",
     category: "Planning",
     relatedGuide: { href: "/guides/youtube-script-structure-for-business", label: "Read our practical YouTube scripting guide" },
+    supportingGuide: {"href":"/guides/how-to-write-youtube-video-brief","label":"Create a clear production brief","reason":"Include the actual target duration and approvals in the editor handoff."},
     fields: [],
   },
   {
@@ -41,6 +43,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Create a dated 30–90 day YouTube publishing plan from your niche and topics, then edit and export the schedule.",
     category: "Planning",
     relatedGuide: { href: "/guides/youtube-for-business", label: "Plan your YouTube business strategy" },
+    supportingGuide: {"href":"/guides/how-to-create-youtube-content-calendar","label":"How to build and review a content calendar","reason":"Learn how to choose topics and manage publication deadlines."},
     fields: [],
   },
   {
@@ -50,6 +53,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Compare real agency proposals using consistent weighted criteria, deliverables, fees and a downloadable scorecard.",
     category: "Planning",
     relatedGuide: { href: "/guides/how-to-hire-a-youtube-agency", label: "Learn how to evaluate and hire a YouTube agency" },
+    supportingGuide: {"href":"/guides/how-to-compare-youtube-agencies","label":"Agency comparison checklist and scorecard guide","reason":"Evaluate fees, evidence, account ownership and deliverable differences."},
     fields: [],
   },
   {
@@ -59,6 +63,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Compare a monthly channel-management quote with production costs, one-time onboarding and a multi-month commitment.",
     category: "Costs",
     relatedGuide: { href: "/guides/youtube-channel-management-agency-cost", label: "Read the full agency pricing guide" },
+    supportingGuide: {"href":"/guides/how-to-compare-youtube-agencies","label":"Compare agency proposals on the same scope","reason":"Check what each quoted retainer actually includes."},
     fields: [
       { id: "monthlyFee", label: "Monthly management fee", unit: "$", hint: "The agency's actual quoted retainer; use zero when it is included in the production price.", min: 0, max: 1000000, step: 50, defaultValue: 1200 },
       { id: "videos", label: "Long videos per month", hint: "Number of long videos you plan to receive monthly.", min: 0, max: 500, step: 1, defaultValue: 4 },
@@ -75,6 +80,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Plan total cash needs for a Google Ads campaign by separating ad spend, management, setup, and illustrative CPM-based reach.",
     category: "Costs",
     relatedGuide: { href: "/guides/youtube-ads-agency-cost", label: "Understand YouTube advertising agency fees" },
+    supportingGuide: {"href":"/guides/how-to-start-a-youtube-ad-agency","label":"Understand the agency's campaign workflow","reason":"See how tracking, account access and client reporting affect scope."},
     fields: [
       { id: "dailySpend", label: "Daily advertising budget", unit: "$", hint: "Amount spent with the advertising platform each day.", min: 0, max: 1000000, step: 5, defaultValue: 30 },
       { id: "days", label: "Campaign days", hint: "Actual duration, not necessarily a full calendar month.", min: 1, max: 365, step: 1, defaultValue: 30 },
@@ -90,6 +96,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Calculate per-video and monthly production costs across writing, voiceover, editing, thumbnails, tools and revision contingency.",
     category: "Costs",
     relatedGuide: { href: "/guides/youtube-script-structure-for-business", label: "Use a practical YouTube video script template" },
+    supportingGuide: {"href":"/guides/how-to-hire-youtube-video-editor","label":"Hire and test a video editor","reason":"Compare real editing quotes and define acceptance criteria."},
     fields: [
       { id: "count", label: "Videos per month", hint: "Number of finished videos delivered, including revisions.", min: 1, max: 500, step: 1, defaultValue: 8 },
       { id: "script", label: "Scriptwriting per video", unit: "$", hint: "Your freelancer quote or internal allocation.", min: 0, max: 100000, step: 5, defaultValue: 25 },
@@ -107,6 +114,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Estimate potential long-form and Shorts revenue using your own assumed RPM rather than unverified universal payout averages.",
     category: "Revenue",
     relatedGuide: { href: "/guides/how-much-does-youtube-pay-per-view", label: "Learn the difference between RPM and CPM" },
+    supportingGuide: {"href":"/guides/youtube-for-business","label":"Evaluate YouTube beyond creator ad revenue","reason":"For a business, leads and customer education may matter more than RPM."},
     fields: [
       { id: "longViews", label: "Long-form video views", hint: "Views in the time period you want to estimate.", min: 0, max: 10000000000, step: 1000, defaultValue: 100000 },
       { id: "longRpm", label: "Assumed long-form RPM", unit: "$", hint: "Creator revenue per 1,000 views; ideally use your YouTube Studio report.", min: 0, max: 1000, step: 0.25, defaultValue: 3 },
@@ -121,6 +129,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Build a transparent sponsorship quote from expected views, a proposed sponsor CPM, placements, usage rights and management commission.",
     category: "Revenue",
     relatedGuide: { href: "/guides/find-youtube-influencers-for-business", label: "Learn how to evaluate YouTube creators" },
+    supportingGuide: {"href":"/guides/talent-agencies-for-new-youtubers","label":"Review creator representation contracts","reason":"Check which payments are commissionable and who owns usage rights."},
     fields: [
       { id: "views", label: "Expected views per sponsored video", hint: "Use median recent views of comparable videos instead of subscriber count.", min: 0, max: 1000000000, step: 1000, defaultValue: 25000 },
       { id: "cpm", label: "Proposed sponsorship CPM", unit: "$", hint: "Negotiation assumption, not a published market benchmark.", min: 0, max: 10000, step: 5, defaultValue: 30 },
@@ -136,6 +145,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     description: "Score whether you are prepared to hire a channel manager or would benefit more from a specialist or an in-house process.",
     category: "Planning",
     relatedGuide: { href: "/guides/when-to-hire-a-youtube-agency", label: "See the full hiring readiness guide" },
+    supportingGuide: {"href":"/guides/how-to-compare-youtube-agencies","label":"Compare candidates when you are ready","reason":"Use an evidence-based shortlisting worksheet and documented criteria."},
     fields: [
       { id: "goal", label: "Business objective clarity (0–4)", hint: "0=no objective; 4=clear conversion or audience objective.", min: 0, max: 4, step: 1, defaultValue: 2 },
       { id: "workflow", label: "Current production workflow (0–4)", hint: "0=no workflow; 4=consistent, documented production.", min: 0, max: 4, step: 1, defaultValue: 2 },
