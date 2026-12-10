@@ -10,11 +10,11 @@ const defaults = (slug) => {
 };
 const calc = (slug, overrides = {}) => calculateTool(slug, { ...defaults(slug), ...overrides });
 
-test("six unique tools have valid numeric input definitions", () => {
-  assert.equal(TOOL_DEFINITIONS.length, 6);
+test("nine unique tools have valid input definitions", () => {
+  assert.equal(TOOL_DEFINITIONS.length, 9);
   assert.deepEqual(TOOL_DEFINITIONS.map((t) => t.slug), [...TOOL_SLUGS]);
   for (const tool of TOOL_DEFINITIONS) {
-    assert.ok(tool.fields.length >= 4);
+    assert.ok(tool.fields.length >= 4 || ["youtube-script-duration-calculator", "youtube-content-calendar-generator", "youtube-agency-comparison-tool"].includes(tool.slug));
     const names = new Set();
     for (const field of tool.fields) {
       assert.ok(field.min <= field.defaultValue && field.defaultValue <= field.max);
@@ -55,7 +55,7 @@ test("agency readiness thresholds are consistent with twenty-point score", () =>
   assert.match(calc("youtube-agency-readiness-assessment", { goal: 4, workflow: 4, tracking: 4, budget: 4, brief: 4 }).headline, /Ready/);
 });
 test("bad numbers are bounded, and results stay finite", () => {
-  for (const tool of TOOL_DEFINITIONS) {
+  for (const tool of TOOL_DEFINITIONS.filter(t => t.fields.length)) {
     const values = Object.fromEntries(tool.fields.map((f) => [f.id, Number.POSITIVE_INFINITY]));
     const r = calculateTool(tool.slug, values);
     assert.ok(Number.isFinite(r.value), tool.slug);
@@ -64,7 +64,7 @@ test("bad numbers are bounded, and results stay finite", () => {
   const zero = calc("youtube-agency-cost-calculator", { videos: 0 });
   assert.equal(zero.rows[3].value, 0);
 });
-test("all six pages have genuinely long explanations and FAQs", () => {
+test("all nine pages have genuinely long explanations and FAQs", () => {
   for (const slug of TOOL_SLUGS) {
     const src = readFileSync(new URL(`../src/lib/tool-articles/${slug}.ts`, import.meta.url), "utf8");
     const match = src.match(/const article: ToolArticle = ([\s\S]*?);\s*export default article;/);
