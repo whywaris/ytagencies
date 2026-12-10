@@ -106,6 +106,7 @@ export function GuideArticle({
 
   const alternatives = template === "alternatives" && !!category;
   const toc = groups.length > 0 ? <TableOfContents groups={groups} numbered={numbered} /> : null;
+  const mobileToc = groups.length > 0 ? <TableOfContents groups={groups} numbered={numbered} variant="mobile" /> : null;
 
   const takeaways = guide.keyTakeaways.length > 0 && (
     // A guide block: the body's element styles (.guide-content) leave it alone.
@@ -159,7 +160,7 @@ export function GuideArticle({
               alternatives ? undefined : (
                 <>
                   {takeaways}
-                  {toc && <div className="mb-8 rounded-xl border border-line bg-surface px-4 py-2 min-[1100px]:hidden print:hidden">{toc}</div>}
+                  {mobileToc && <div className="mb-8 rounded-xl border border-line bg-surface px-4 py-2 min-[1100px]:hidden print:hidden">{mobileToc}</div>}
                   <div className="mb-10 max-w-reading">
                     <GuideCover
                       slug={guide.slug}
