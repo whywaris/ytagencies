@@ -47,7 +47,7 @@ function externalCitations(doc: Doc) {
             url.hostname === "ytagencies.com" ||
             url.hostname === "www.ytagencies.com"
           ) continue;
-          if (!links.has(url.href)) links.set(url.href, url.hostname.replace(/^www\\./, ""));
+          if (!links.has(url.href)) links.set(url.href, url.hostname.replace(/^www[.]/, ""));
         } catch {
           // Relative links are internal, not external citations.
         }
