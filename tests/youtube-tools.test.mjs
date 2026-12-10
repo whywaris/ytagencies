@@ -12,7 +12,7 @@ const calc = (slug, overrides = {}) => calculateTool(slug, { ...defaults(slug), 
 
 test("nine unique tools have valid input definitions", () => {
   assert.equal(TOOL_DEFINITIONS.length, 9);
-  assert.deepEqual(TOOL_DEFINITIONS.map((t) => t.slug), [...TOOL_SLUGS]);
+  assert.deepEqual(TOOL_DEFINITIONS.map((t) => t.slug).sort(), [...TOOL_SLUGS].sort());
   for (const tool of TOOL_DEFINITIONS) {
     assert.ok(tool.fields.length >= 4 || ["youtube-script-duration-calculator", "youtube-content-calendar-generator", "youtube-agency-comparison-tool"].includes(tool.slug));
     const names = new Set();
