@@ -449,8 +449,14 @@
    canvas (components/admin/rich-editor.tsx), so both look the same. Guide blocks
    (components/guide-blocks.tsx, inside .guide-block) style themselves and are left alone. */
 .guide-content {
-  font-size: 18px;
-  line-height: 1.65;
+  font-size: 17px;
+  line-height: 1.75;
+}
+@media (min-width: 768px) {
+  .guide-content {
+    font-size: 18px;
+    line-height: 1.72;
+  }
 }
 .guide-content :is(h1, h2):not(.guide-block *) {
   @apply mt-16 mb-4 scroll-mt-20 text-h2;
@@ -472,7 +478,7 @@
 }
 /* The lead: the guide's first paragraph. */
 .guide-content > p:first-child {
-  @apply mb-8 text-[19px] leading-[1.55] font-medium text-text md:text-[21px];
+  @apply mb-7 text-[18px] leading-[1.65] font-medium text-text md:text-[21px];
 }
 .guide-content ul:not(.guide-block *) {
   @apply mb-6 list-disc space-y-2 pl-6 marker:text-text-2;
@@ -499,10 +505,16 @@
   @apply text-accent underline underline-offset-2;
 }
 .guide-content :is(.guide-table, .tableWrapper) {
-  @apply mb-8 overflow-x-auto;
+  @apply mb-8 max-w-full overflow-x-auto overscroll-x-contain rounded-lg;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-2) var(--surface);
+}
+.guide-content .guide-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .guide-content table:not(.guide-block *) {
-  @apply w-full min-w-[480px] border-collapse text-left text-[16px];
+  @apply w-full min-w-[480px] border-collapse text-left text-[15px] md:text-[16px];
 }
 .guide-content th:not(.guide-block *) {
   @apply border border-line bg-surface px-3 py-2.5 font-semibold;
@@ -571,4 +583,9 @@
     transform-origin: left;
     animation: grow-x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
+}
+
+/* Avoid full-height cover pushing the answer down on small screens. */
+@media (max-width: 639px) {
+  .guide-content .guide-figure img { max-height: 440px; object-fit: contain; }
 }
