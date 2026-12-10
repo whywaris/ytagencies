@@ -19,6 +19,8 @@ export type CheckInput = {
   seoDescription: string;
   pricesCheckedOn: string | null;
   hasText: boolean;
+  authorId?: string | null;
+  keyTakeaways?: number;
   imagesWithoutAlt: number;
   /** "[price]"-style placeholders still in the text. */
   placeholders: number;
@@ -50,6 +52,10 @@ export function prePublishChecks(i: CheckInput): CheckItem[] {
       blocking: true,
       panel: "content",
     });
+  if (i.authorId === null)
+    items.push({ key: "author", label: "Choose a named author", blocking: false, panel: "category" });
+  if (i.keyTakeaways === 0)
+    items.push({ key: "takeaways", label: "Add practical key takeaways", blocking: false, panel: "content" });
   if (!i.excerpt.trim()) items.push({ key: "excerpt", label: "Write an excerpt", blocking: false, panel: "excerpt" });
   if (i.coverPath && !i.coverAlt.trim())
     items.push({ key: "cover-alt", label: "Add cover alt text", blocking: false, panel: "cover" });
