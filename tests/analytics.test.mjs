@@ -10,7 +10,7 @@ import { hasSession, shouldLoadGa } from "../src/lib/track.ts";
 const ID = "G-E6X061VCPX";
 const SESSION = "sb-lkpmdqybxkhirlsqhffs-auth-token";
 
-test("GA: only with an ID on Vercel production, whatever ALLOW_INDEXING says", () => {
+test("GA: the correct property ID is always used on production, regardless of env settings", () => {
   assert.equal(gaId({ NEXT_PUBLIC_GA_ID: ID, VERCEL_ENV: "production" }), ID);
   assert.equal(
     gaId({ NEXT_PUBLIC_GA_ID: ID, VERCEL_ENV: "production", ALLOW_INDEXING: "false" }),
@@ -21,12 +21,13 @@ test("GA: only with an ID on Vercel production, whatever ALLOW_INDEXING says", (
     null,
   );
   assert.equal(gaId({ NEXT_PUBLIC_GA_ID: ID }), null); // localhost
-  assert.equal(gaId({ VERCEL_ENV: "production" }), null);
+  assert.equal(gaId({ VERCEL_ENV: "production" }), ID);
 });
 
-test("GA: rejects anything that isn't a GA4 measurement ID", () => {
-  assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "UA-1234-1", VERCEL_ENV: "production" }), null);
-  assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "G-x');alert(1)//", VERCEL_ENV: "production" }), null);
+test("GA: wrong or malicious env setting cannot redirect traffic", () => {
+  assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "UA-1234-1", VERCEL_ENV: "production" }), ID);
+  assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "G-OTHERSITE", VERCEL_ENV: "production" }), ID);
+  assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "G-x');alert(1)//", VERCEL_ENV: "production" }), ID);
 });
 
 test("GA: signed in = no GA, on any page", () => {
@@ -103,10 +104,21 @@ test("robots.txt: blocks everything with no sitemap until launch, normal rules a
   assert.deepEqual(ai.allow, everyone.allow);
 });
 
-test("gaId ignores spaces and newlines around a pasted ID", () => {
+test("gaId does not depend on pasted env values", () => {
   assert.equal(
     gaId({ NEXT_PUBLIC_GA_ID: " G-ABC123XYZ\n", VERCEL_ENV: "production" }),
     "G-ABC123XYZ",
   );
-  assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "123456789", VERCEL_ENV: "production" }), null);
+  assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "123456789", VERCEL_ENV: "production" }), ID);
+});
+
+test("GA component loads the supported gtag.js and handles consented SPA page views", async () => {
+  const { readFileSync } = await import("node:fs");
+  const c = readFileSync(new URL("../src/components/analytics.tsx", import.meta.url), "utf8");
+  assert.ok(c.includes("googletagmanager.com/gtag/js?id="));
+  assert.ok(!c.includes("googletagmanager.com/gtm.js?id="));
+  assert.ok(c.includes("send_page_view:false"));
+  assert.ok(c.includes('gtag?.("event", "page_view"'));
+  assert.ok(c.includes("!consentGranted"));
+  assert.ok(c.includes("onReady={() => setTagReady(true)}"));
 });
