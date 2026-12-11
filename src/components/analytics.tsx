@@ -26,6 +26,8 @@ export function Analytics({ id }: { id: string }) {
   /** Scripts injected; once they are, they stay (switched off with ga-disable when not allowed). */
   const [loaded, setLoaded] = useState(false);
   const [banner, setBanner] = useState(false);
+  const [consentGranted, setConsentGranted] = useState(false);
+  const [tagReady, setTagReady] = useState(false);
 
   useEffect(() => {
     const ok = shouldLoadGa({ pathname, cookie: document.cookie });
@@ -48,6 +50,7 @@ export function Analytics({ id }: { id: string }) {
       choice = localStorage.getItem(CONSENT_KEY);
     } catch {}
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    if (choice === "granted") setConsentGranted(true);
     if (!choice) setBanner(true);
     const open = () => setBanner(true);
     window.addEventListener(COOKIE_SETTINGS_EVENT, open);
@@ -61,19 +64,31 @@ export function Analytics({ id }: { id: string }) {
     (window as unknown as W).gtag?.("consent", "update", {
       analytics_storage: granted ? "granted" : "denied",
     });
+    setConsentGranted(granted);
     setBanner(false);
   };
+
+  // GA4 config deliberately disables automatic page_view: SPA navigation is tracked
+  // exactly once per pathname change after the user grants analytics consent.
+  // No query strings, search terms or personal content are sent.
+  useEffect(() => {
+    if (!tagReady || !loaded || !allowed || !consentGranted) return;
+    (window as unknown as W).gtag?.("event", "page_view", {
+      page_path: pathname,
+      page_location: `${window.location.origin}${pathname}`,
+    });
+  }, [tagReady, loaded, allowed, consentGranted, pathname]);
 
   return (
     <>
       {loaded && (
         <>
           {/* Consent defaults go first, then the stored choice, then config. */}
-          <Script id="ga-consent" strategy="afterInteractive">
+          <Script id="ga-consent" strategy="afterInteractive" onReady={() => setTagReady(true)}>
             {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
 try{if(localStorage.getItem('${CONSENT_KEY}')==='granted')gtag('consent','update',{analytics_storage:'granted'})}catch(e){}
-gtag('js',new Date());gtag('config','${id}');`}
+gtag('js',new Date());gtag('config','${id}',{send_page_view:false});`}
           </Script>
           <Script
             id="ga"

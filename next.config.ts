@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
-import { gaId } from "./src/lib/analytics";
+import { GA4_MEASUREMENT_ID } from "./src/lib/analytics";
 import { companyTodos } from "./src/lib/company";
 import { indexingAllowed, noindexHeaders } from "./src/lib/indexing";
 import { mediaHosts } from "./src/lib/media";
@@ -109,15 +109,15 @@ const nextConfig: NextConfig = {
 
 // Launch checklist: list company facts nobody has filled in yet (src/lib/company.ts).
 export default function config(phase: string): NextConfig {
-  // GA4 only runs with a Measurement ID (G-XXXXXXXX); say so when the value can't be used.
+  // Warn if Vercel still has an outdated value: production uses the canonical ID.
   if (
     phase === PHASE_PRODUCTION_BUILD &&
     process.env.VERCEL_ENV === "production" &&
     process.env.NEXT_PUBLIC_GA_ID &&
-    !gaId()
+    process.env.NEXT_PUBLIC_GA_ID.trim() !== GA4_MEASUREMENT_ID
   ) {
     console.warn(
-      "⚠ NEXT_PUBLIC_GA_ID isn't a GA4 Measurement ID (G-XXXXXXXX), so Google Analytics is off.",
+      `NEXT_PUBLIC_GA_ID does not match the site's GA4 measurement ID (${GA4_MEASUREMENT_ID}); the canonical ID is used.`,
     );
   }
   // Next loads this file in several build workers; they inherit the env, so this prints once.
