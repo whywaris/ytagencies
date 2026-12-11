@@ -146,13 +146,42 @@ export const getGuideBySlug = cache(async (slug: string) => {
   };
 });
 
-/** Up to `n` other guides: the same category first (then newest), topped up with the latest. */
+/** Related reading: match the actual topic first, then category, with newest as a stable fallback.
+ * Uses existing public guide data only; no schema changes or arbitrary automatic hyperlinks. */
 export async function relatedGuides(slug: string, categoryId: string | null, n = 3) {
-  const others = (await getLiveGuides()).filter((g) => g.slug !== slug);
-  return [
-    ...others.filter((g) => categoryId && g.categoryId === categoryId),
-    ...others.filter((g) => !categoryId || g.categoryId !== categoryId),
-  ].slice(0, n);
+  const guides = await getLiveGuides();
+  // Curated recommendations for the core editorial clusters. Missing/slightly renamed
+  // pages are ignored and the topical scoring below fills any remaining slots.
+  const curated: Record<string, string[]> = {
+    "youtube-for-business": ["how-to-create-a-youtube-channel-for-business", "youtube-seo", "youtube-shorts-for-business"],
+    "how-to-hire-a-youtube-agency": ["youtube-agency", "youtube-channel-management-agency-cost", "when-to-hire-a-youtube-agency"],
+    "youtube-ads-agency-cost": ["when-to-hire-a-youtube-agency", "how-to-hire-a-youtube-agency", "youtube-for-business"],
+    "youtube-channel-management-agency-cost": ["youtube-agency", "how-to-hire-a-youtube-agency", "youtube-agency-for-small-creators"],
+    "youtube-seo": ["how-to-get-1000-views-on-youtube", "youtube-for-business", "youtube-script-structure-for-business"],
+    "youtube-shorts-for-business": ["youtube-for-business", "advertise-business-free-on-youtube", "youtube-seo"],
+    "youtube-agency": ["how-to-hire-a-youtube-agency", "youtube-channel-management-agency-cost", "youtube-ads-agency-cost"],
+  };
+  const manuallySelected = (curated[slug] ?? [])
+    .map((ref) => guides.find((g) => g.slug === ref))
+    .filter((g): g is GuideSummary => !!g && g.slug !== slug)
+    .slice(0, n);
+  if (manuallySelected.length === n) return manuallySelected;
+  const selected = new Set(manuallySelected.map((g) => g.slug));
+  const current = guides.find((g) => g.slug === slug);
+  const stop = new Set(["youtube", "guide", "how", "what", "when", "for", "the", "and", "with", "your", "2026", "business", "should", "does", "from", "step", "free"]);
+  const tokens = (title: string) =>
+    new Set(title.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !stop.has(t)));
+  const target = tokens(current?.title ?? slug.replace(/-/g, " "));
+  return guides
+    .filter((g) => g.slug !== slug && !selected.has(g.slug))
+    .map((g) => {
+      const match = [...tokens(g.title)].filter((t) => target.has(t)).length;
+      return { guide: g, score: match * 3 + (categoryId && g.categoryId === categoryId ? 2 : 0) };
+    })
+    .sort((a, b) => b.score - a.score) // getLiveGuides is newest-first: stable tie ordering.
+    .slice(0, n - manuallySelected.length)
+    .map(({ guide }) => guide)
+    .reduce<GuideSummary[]>((out, guide) => [...out, guide], manuallySelected);
 }
 
 /** The current slug of a guide whose old slug is `slug` (only for live guides, via RLS). */

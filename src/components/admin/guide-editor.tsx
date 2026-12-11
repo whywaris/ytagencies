@@ -274,6 +274,8 @@ export function GuideEditor({
     seoDescription: values.seoDescription,
     pricesCheckedOn: values.pricesCheckedOn || null,
     hasText: !!text,
+    authorId: values.authorId,
+    keyTakeaways: values.keyTakeaways.filter((t) => t.trim()).length,
     imagesWithoutAlt: imagesWithoutAlt(values.body),
     placeholders: placeholdersIn(text).length,
     templateBlanks: templateBlanksIn(text).length,

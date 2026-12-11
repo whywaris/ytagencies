@@ -12,6 +12,7 @@ import { colorHex } from "@/lib/guide-categories";
 import { alternativesDisclosure, bylineDate, longDateOf, shortTitle } from "@/lib/guide-template";
 import { ShareBar } from "@/components/guides/share-bar";
 import { TableOfContents } from "@/components/guides/toc";
+import { GuideSupport } from "@/components/guides/guide-support";
 import type { Author, GuideSummary } from "@/lib/data/guides";
 import { groupOutline, guideBlocks, type Doc } from "@/lib/guide-content";
 import { guideImageAllowed } from "@/lib/guide-media";
@@ -104,6 +105,8 @@ export function GuideArticle({
   const numbered = guide.numberedSections;
 
   const alternatives = template === "alternatives" && !!category;
+  const toc = groups.length > 0 ? <TableOfContents groups={groups} numbered={numbered} /> : null;
+  const mobileToc = groups.length > 0 ? <TableOfContents groups={groups} numbered={numbered} variant="mobile" /> : null;
 
   const takeaways = guide.keyTakeaways.length > 0 && (
     // A guide block: the body's element styles (.guide-content) leave it alone.
@@ -125,34 +128,26 @@ export function GuideArticle({
   return (
     <>
       {!alternatives && <GuideHero guide={guide} category={category} />}
-      <div className="mx-auto grid max-w-content grid-cols-1 px-4 pt-8 pb-20 min-[1100px]:grid-cols-[200px_minmax(0,680px)_40px] min-[1100px]:justify-center min-[1100px]:gap-x-12 md:px-6 md:pt-12">
-        {alternatives ? (
+      <div className="mx-auto grid max-w-content grid-cols-1 px-4 pt-5 pb-20 min-[1100px]:grid-cols-[200px_minmax(0,680px)_40px] min-[1100px]:justify-center min-[1100px]:gap-x-12 md:px-6 md:pt-10">
+        {alternatives && (
           <AlternativesHeader guide={guide} category={category} generatedCover={generatedCover} />
-        ) : (
-          <GuideCover
-            slug={guide.slug}
-            coverPath={guide.coverPath}
-            title={generatedCover ? undefined : guide.title}
-            sizes="(min-width: 720px) 680px, 100vw"
-            priority
-            className="max-w-reading min-[1100px]:col-start-2"
-            alt={guide.coverAlt?.trim() || guide.title}
-          />
         )}
 
-        {groups.length > 0 && (
-          // One table of contents: a box above the article on small screens, the sticky
-          // sidebar on wide ones.
-          <aside className="mt-8 max-w-reading rounded-2xl border border-line p-5 min-[1100px]:col-start-1 min-[1100px]:row-start-2 min-[1100px]:mt-0 min-[1100px]:rounded-none min-[1100px]:border-0 min-[1100px]:p-0 print:hidden">
-            <div className="min-[1100px]:sticky min-[1100px]:top-20 min-[1100px]:max-h-[calc(100vh-6rem)] min-[1100px]:overflow-y-auto min-[1100px]:pt-12">
-              <TableOfContents groups={groups} numbered={numbered} />
+        {toc && (
+          <aside className={cn(
+            "hidden min-[1100px]:block min-[1100px]:col-start-1 print:hidden",
+            alternatives && "min-[1100px]:row-start-2",
+          )}>
+            <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pt-8">
+              {toc}
             </div>
           </aside>
         )}
 
         <article
           className={cn(
-            "max-w-reading min-w-0 pt-10 text-[18px] leading-[1.65] min-[1100px]:col-start-2 min-[1100px]:row-start-2",
+            "max-w-reading min-w-0 pt-4 md:pt-8 min-[1100px]:col-start-2",
+            alternatives && "min-[1100px]:row-start-2",
             numbered && "guide-numbered",
           )}
         >
@@ -161,9 +156,28 @@ export function GuideArticle({
           <GuideBody
             doc={guide.doc}
             nofollowOutside={alternatives}
-            afterLead={alternatives ? undefined : takeaways}
+            afterLead={
+              alternatives ? undefined : (
+                <>
+                  {takeaways}
+                  {mobileToc && <div className="mb-8 rounded-xl border border-line bg-surface px-4 py-2 min-[1100px]:hidden print:hidden">{mobileToc}</div>}
+                  <div className="mb-10 max-w-reading">
+                    <GuideCover
+                      slug={guide.slug}
+                      coverPath={guide.coverPath}
+                      title={generatedCover ? undefined : guide.title}
+                      sizes="(min-width: 720px) 680px, 100vw"
+                      className="max-h-[220px] sm:max-h-none"
+                      alt={guide.coverAlt?.trim() || guide.title}
+                    />
+                  </div>
+                </>
+              )
+            }
           />
 
+
+          <GuideSupport slug={guide.slug} doc={guide.doc} />
 
           {guide.author && (
             <div className="mt-12">
@@ -172,7 +186,7 @@ export function GuideArticle({
           )}
         </article>
 
-        <div className="mt-12 max-w-reading min-[1100px]:col-start-3 min-[1100px]:row-start-2 min-[1100px]:mt-0 print:hidden">
+        <div className={cn("mt-12 max-w-reading min-[1100px]:col-start-3 min-[1100px]:mt-0 print:hidden", alternatives && "min-[1100px]:row-start-2")}>
           <div className="min-[1100px]:sticky min-[1100px]:top-20 min-[1100px]:pt-12">
             <ShareBar url={shareUrl} title={guide.title} />
           </div>
@@ -207,7 +221,7 @@ function GuideHero({ guide, category }: { guide: ArticleGuide; category: CardCat
   const crumb = "flex min-h-11 items-center underline-offset-4 hover:text-white hover:underline";
   return (
     <header className="bg-navy text-white">
-      <div className="mx-auto flex max-w-[860px] flex-col items-center gap-5 px-4 pt-6 pb-12 text-center md:px-6 md:pb-16">
+      <div className="mx-auto flex max-w-[860px] flex-col items-center gap-2 px-4 pt-3 pb-7 text-center md:gap-4 md:px-6 md:pt-5 md:pb-10">
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center justify-center gap-x-2 text-[14px] text-white/80">
             <li>
@@ -225,7 +239,7 @@ function GuideHero({ guide, category }: { guide: ArticleGuide; category: CardCat
             )}
           </ol>
         </nav>
-        <h1 className="text-display text-balance">{guide.title}</h1>
+        <h1 className="text-balance text-[clamp(1.9rem,4.1vw,3.4rem)] font-semibold leading-[1.12] tracking-tight">{guide.title}</h1>
         <div className="mt-1 flex flex-col items-center gap-2 text-[15px] text-white/85">
           {guide.author && (
             <p className="flex items-center gap-3">
@@ -242,6 +256,7 @@ function GuideHero({ guide, category }: { guide: ArticleGuide; category: CardCat
             </p>
           )}
           <GuideDates guide={guide} format={bylineDate} />
+          <span>{guide.readMinutes} min read</span>
         </div>
       </div>
     </header>
