@@ -107,7 +107,7 @@ test("robots.txt: blocks everything with no sitemap until launch, normal rules a
 test("gaId does not depend on pasted env values", () => {
   assert.equal(
     gaId({ NEXT_PUBLIC_GA_ID: " G-ABC123XYZ\n", VERCEL_ENV: "production" }),
-    "G-ABC123XYZ",
+    ID,
   );
   assert.equal(gaId({ NEXT_PUBLIC_GA_ID: "123456789", VERCEL_ENV: "production" }), ID);
 });
