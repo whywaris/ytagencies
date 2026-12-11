@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PREF_MAX_AGE, SIDEBAR_COOKIE, THEME_COOKIE } from "@/components/admin/shell-prefs";
 import { CookieSettingsButton } from "@/components/analytics";
+import { GA4_MEASUREMENT_ID } from "@/lib/analytics";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { COMPANY } from "@/lib/company";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -70,7 +71,7 @@ const COOKIES = [
 ];
 
 // _ga_<container id>: the measurement ID without its "G-" prefix.
-const gaContainer = (process.env.NEXT_PUBLIC_GA_ID ?? "G-<id>").replace(/^G-/, "");
+const gaContainer = GA4_MEASUREMENT_ID.replace(/^G-/, "");
 const ANALYTICS_COOKIES = [
   {
     name: "_ga",
