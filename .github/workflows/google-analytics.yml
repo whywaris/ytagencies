@@ -1,0 +1,35 @@
+name: Google Analytics checks
+
+on:
+  pull_request:
+    paths:
+      - "src/lib/analytics.ts"
+      - "src/lib/track.ts"
+      - "src/components/analytics.tsx"
+      - "src/app/(marketing)/layout.tsx"
+      - "src/app/(marketing)/cookies/page.tsx"
+      - "next.config.ts"
+      - "tests/analytics.test.mjs"
+      - ".github/workflows/google-analytics.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "11.1.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Analytics and indexing regression tests
+        run: node --test tests/analytics.test.mjs
+      - name: Generate route types
+        run: pnpm exec next typegen
+      - name: TypeScript
+        run: pnpm exec tsc --noEmit
